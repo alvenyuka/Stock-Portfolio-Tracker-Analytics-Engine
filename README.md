@@ -1,6 +1,6 @@
 # Stock Portfolio Tracker
 
-An Excel workbook that tracks a 16-stock portfolio from its trades, a Python script that recomputes every calculated figure to check it, and a Power BI report on the same numbers.
+This project follows a 16-stock portfolio from its dated trades in an Excel workbook, re-derives every calculated figure in Python to check it, and shows the same numbers in a Power BI report.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Excel 365](https://img.shields.io/badge/Excel-365-217346?logo=microsoftexcel&logoColor=white)](https://www.microsoft.com/en-us/microsoft-365/excel)
@@ -12,12 +12,12 @@ An Excel workbook that tracks a 16-stock portfolio from its trades, a Python scr
 
 An investor who has held winners for years has to decide whether to sell some. A broker statement shows the total gain but not when money went in and out, and not how much of the portfolio rides on one idea. A wrong call is expensive either way: sell too much and you pay tax on the gain, sell too little and one sector can wipe out a large share of the portfolio.
 
-The project answers one question: **how much of this portfolio's return is one bet, and what would it cost to reduce it?**
+The project answers one question: **how much of this portfolio rides on one bet, and what would it cost to reduce it?**
 
 It has three parts:
 
 - **The workbook** (`Stock Portfolio.xlsx`, Excel 365) holds the list of buys and sells (the ledger), current prices and 12 months of price history. From these it works out holdings, profit and loss, returns and risk measures.
-- **The validator** (`validate_portfolio.py`) is a Python script that rebuilds the workbook's 55 calculated figures from the raw inputs and flags any that disagree. Tests break a copy of the workbook on purpose to prove the validator notices.
+- **The validator** (`validate_portfolio.py`) is a Python script that rebuilds the workbook's 55 calculated figures from the raw inputs and flags any that disagree. Tests then damage a stored value in a copy of the workbook and check the validator names the exact figure.
 - **The Power BI report** (`StockPortfolio.pbip`) shows the same figures, read from CSVs that `export_powerbi_data.py` writes from the workbook.
 
 Data: a paper (hypothetical) portfolio of 112 dated trades (80 buys, 32 sells) in 16 stocks, 2019 to 2025, valued on 29 September 2026. Prices come from Excel's own stock data feed.
@@ -26,7 +26,7 @@ Data: a paper (hypothetical) portfolio of 112 dated trades (80 buys, 32 sells) i
 
 - **Value and return.** The portfolio is worth $211,335. Its money-weighted annual return since 2019 (IRR, the single yearly rate that makes the dated cash in and out add up to today's value) is 32.2%. Total gain (realised plus unrealised) is $183,363.
 - **One sector holds most of the money.** Semiconductors are 62.3% of the value ($131,600). NVIDIA alone is 45.1% ($95,286).
-- **What a bad month in that sector costs.** If semiconductors fell 30%, the portfolio would lose $39,480, which is 18.7% of its value.
+- **What a fall in that sector costs.** If semiconductors fell 30%, the portfolio would lose $39,480, which is 18.7% of its value.
 - **Risk-adjusted return.** The Sharpe ratio (return above the risk-free rate, divided by volatility, so higher means more return per unit of ups and downs) over the last 12 months is 1.21. Over the same 12 months the portfolio's current holdings returned 35.7% against 15.4% for the SPY index fund, with a 26.0% volatility and a worst peak-to-trough fall of 14.8%.
 - **Checks.** The validator re-derived 55 of 55 figures and all 25 tests pass.
 
@@ -47,7 +47,7 @@ What it would cost to reduce the risk, from `scenarios.py` (written to `outputs/
 | No holding above 20% | 40.0% | $25,360 | $53,019 | $7,657 |
 | Semiconductors capped at 40% | 40.0% | $25,360 | $47,066 | $6,723 |
 
-Capping semiconductors at 40% cuts the shock loss by $14,120 for $6,723. Capping NVIDIA alone cuts it by $8,750 for $6,131, because part of the money sold flows into AMD, the other semiconductor holding. Most of the cost is tax, since NVIDIA was bought at an average of $11.57 and trades at $228.86. Over the last 12 months the semiconductor cap would have returned 26.5% against 35.7% for the current mix, so the choice is a judgement about how much of the bet to keep.
+Capping semiconductors at 40% cuts the shock loss by $14,120 for $6,723. Capping NVIDIA alone cuts it by $8,750 for $6,131, because part of the money sold flows into AMD, the other semiconductor holding. Most of the cost is tax, since NVIDIA was bought at an average of $11.57 and trades at $228.86. Run back over the last 12 months, today's mix returned 35.7% at 26.0% volatility. The NVIDIA cap would have returned 39.9% at 23.3%, the 20% limit 34.9% at 21.0%, and the semiconductor cap 26.5% at 20.0%. So of the two policies that cut the shock loss most, the 20% limit returned almost as much as the current mix and the semiconductor cap clearly less, while the NVIDIA cap beat the current mix on both return and volatility. One year of backcast says little about the next one, so the choice is a judgement about how much of the bet to keep.
 
 ![Market value by sector: semiconductors 62.3% of the $211,335 total](figures/sector_exposure.png)
 
@@ -61,10 +61,10 @@ Capping semiconductors at 40% cuts the shock loss by $14,120 for $6,723. Capping
 4. **Measure risk from prices.** A "Portfolio Series" sheet values today's holdings on each of 251 trading days. From that series come volatility (how much the daily value swings, per year), maximum drawdown (the biggest fall from a peak), value at risk (defined above), beta against SPY (how strongly the portfolio moves with the market) and the Sharpe ratio (defined above).
 5. **Turn risk into dollars.** `validate_portfolio.py` restates the largest sector, the largest holding and the 30% sector shock as money, which is what a decision to sell is weighed against.
 6. **Check it from outside Excel.** `validate_portfolio.py` rebuilds all 55 calculated figures from the ledger, prices and inputs using only raw cells, and prints PASS or FAIL for each.
-7. **Test the checker.** In 14 of the 18 tests in `tests/test_validate_portfolio.py`, the test copies the workbook, damages one stored value and asserts that exact figure is reported as wrong. `tests/xlsx_surgery.py` does the damage by editing the sheet XML directly, because saving through openpyxl would discard every stored result.
+7. **Test the checker.** In 14 of the 18 tests in `tests/test_validate_portfolio.py`, the test copies the workbook, damages one stored value and asserts that exact figure is reported as wrong. `tests/xlsx_surgery.py` makes the change inside the .xlsx file's sheet XML, since a save through openpyxl would wipe all stored results and the test would fail for the wrong reason.
 8. **Price the fixes.** `scenarios.py` rebalances today's holdings under three policies and measures each with the validator's own arithmetic. `tests/test_scenarios.py` (7 tests) holds the unchanged portfolio to the workbook's figures.
-9. **Draw the charts.** `make_figures.py` plots the README charts from the workbook's stored values.
-10. **Build the report.** `export_powerbi_data.py` writes the four CSVs in `powerbi-data/` from the workbook and stops if the holdings do not add up to the dashboard's market value. `StockPortfolio.pbip` reads them.
+9. **Draw the charts.** `make_figures.py` plots the sector and SPY charts from the workbook's stored values.
+10. **Build the report.** `export_powerbi_data.py` writes the four CSVs in `powerbi-data/` from the workbook and stops if the holdings do not add up to the dashboard's market value. `StockPortfolio.pbip` reads them. The report was started before the ledger fix (see Problems), so it was kept out of git until 18 October and its value, IRR and Sharpe cards now read from `powerbi-data/KPIs.csv`, rebuilt from the corrected workbook.
 
 ![Money at risk and one-off cost under each rebalancing policy](figures/rebalancing.png)
 
@@ -78,19 +78,18 @@ Capping semiconductors at 40% cuts the shock loss by $14,120 for $6,723. Capping
 
 - **Sales were added to holdings.** An earlier version summed all units, buys and sells together, so the portfolio showed $302,909 instead of $211,335 and every weight, return and ratio was wrong. An independent review of the workbook found it. The ledger now nets sales, and the validator has a test (`test_sales_added_instead_of_netted_is_caught`) that reintroduces the mistake and checks it is caught (commit `d7707ed`).
 - **Excel's XIRR returned 0% for Boeing.** When XIRR fails to converge it can show zero, so a holding losing 13.6% a year looked flat. XIRR now gets a starting guess and shows an error instead of a false zero (`d7707ed`).
-- **Annual return was a fixed seven-year CAGR.** Purchases made in 2025 were treated as held since 2019. Replaced by IRR over the dated trades.
+- **Annual return was a fixed seven-year CAGR.** CAGR is the steady yearly growth rate between a start value and an end value, which assumes all the money was invested on day one. Purchases made in 2025 were therefore treated as held since 2019. The same review found it, and the workbook now uses IRR (`XIRR`) over the dated trades.
 - **Other formula slips.** The same review also found GOOG's price row reading AMZN's prices, two different Sortino figures under one name (37.2 and 2.6), and volatility taken as beta times a typed number instead of measured. All are listed in `docs/METHODOLOGY.md` with their fixes.
-- **The Power BI report was started before these fixes.** It was kept out of git as work in progress on 28 September, a day before the ledger fix, and committed on 18 October with its CSVs rebuilt by `export_powerbi_data.py` from the corrected workbook. Its value, IRR and Sharpe cards read from `powerbi-data/KPIs.csv`.
 
 ## Data
 
 | Input | Source | Size | Period |
 |---|---|---|---|
 | Trade ledger | Paper portfolio kept in the workbook | 112 trades (80 buys, 32 sells) | 2019 to 2025, each dated 1 January |
-| Current prices | Excel's Stocks data type | 16 holdings | Valuation date 29 Sep 2026 |
-| Price history | `STOCKHISTORY`, including SPY as the benchmark | 251 trading days | 12 months to the valuation date |
+| Current prices | [Excel's Stocks data type](https://support.microsoft.com/en-us/office/get-a-stock-quote-e5af3212-e024-4d4c-bea0-623cf07fbc54) | 16 holdings | Valuation date 29 Sep 2026 |
+| Price history | [`STOCKHISTORY`](https://support.microsoft.com/en-us/office/stockhistory-function-1ac8b5b3-5f62-4d94-8ab8-7504ec7239a8), including SPY as the benchmark | 251 trading days | 12 months to the valuation date |
 
-Prices refresh with Data, Refresh All in Excel 365. RTX's London listing (2.1% of value) has no price history and is left out of the 12-month series, so those figures cover 15 of 16 holdings.
+Prices come from Microsoft's data provider through Excel and are used under the Microsoft 365 terms. They refresh with Data, Refresh All in Excel 365. RTX's London listing (2.1% of value) has no price history and is left out of the 12-month series, so those figures cover 15 of 16 holdings.
 
 ## Limits
 
@@ -109,7 +108,7 @@ pip install -r requirements.txt
 python validate_portfolio.py      # rebuild all 55 figures, print the money at risk
 python -m pytest                  # 25 tests (about 2.5 minutes)
 python scenarios.py               # price the rebalancing policies, writes outputs/scenarios.json
-python make_figures.py            # redraw the charts
+python make_figures.py            # redraw the sector and SPY charts (scenarios.py redraws rebalancing.png)
 python export_powerbi_data.py     # after saving the workbook; writes powerbi-data/
 ```
 
@@ -120,8 +119,8 @@ For the Power BI report, open `StockPortfolio.pbip` in Power BI Desktop, set the
 ```
 Stock Portfolio.xlsx      the workbook: ledger, dashboard, analytics, risk, price history, watchlist
 validate_portfolio.py     rebuilds 55 figures from raw inputs, prints money at risk
-scenarios.py              rebalancing policies and their tax and trading cost
-make_figures.py           README charts
+scenarios.py              rebalancing policies, their tax and trading cost, and rebalancing.png
+make_figures.py           sector and SPY charts
 export_powerbi_data.py    writes powerbi-data/ for the report
 StockPortfolio.pbip       Power BI project (with StockPortfolio.SemanticModel/ and StockPortfolio.Report/)
 tests/                    18 validator tests, 7 scenario tests
