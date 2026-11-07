@@ -24,6 +24,11 @@ OUT = Path(__file__).parent / "figures"
 BLUE, GREY, INK = "#2b6cb0", "#a0aec0", "#2d3748"
 
 
+def sector_market_value(sector):
+    """Sort key: a (name, market value) sector pair's market value."""
+    return sector[1]
+
+
 def main() -> None:
     """Draw the README charts from the workbook's cached values."""
     wb = load(DEFAULT)
@@ -73,7 +78,7 @@ def main() -> None:
         market_value = num(an.cell(row, 2).value)
         if name and market_value is not None:
             sectors.append((name, market_value))
-    sectors.sort(key=lambda sector: sector[1])
+    sectors.sort(key=sector_market_value)
 
     names = []
     thousands = []

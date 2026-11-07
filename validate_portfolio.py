@@ -173,7 +173,10 @@ def percentile_inc(xs, p):
 def load(path: Path):
     """Open the workbook with cached values and stop with a message if a required sheet is missing."""
     wb = openpyxl.load_workbook(path, data_only=True)
-    missing = [s for s in SHEETS if s not in wb.sheetnames]
+    missing = []
+    for sheet_name in SHEETS:
+        if sheet_name not in wb.sheetnames:
+            missing.append(sheet_name)
     if missing:
         sys.exit(f"missing sheet(s) {missing} in {path.name}; sheets are {wb.sheetnames}")
     return wb
@@ -228,14 +231,24 @@ def positions(trades):
     return by_ticker
 
 
+def new_running_state():
+    """A blank per-ticker record for the running-average calculation."""
+    return {"units": 0.0, "cost": 0.0, "realised": 0.0}
+
+
+def trade_date(trade):
+    """Sort key: a trade's date, so trades are replayed oldest first."""
+    return trade["date"]
+
+
 def running_average(trades):
     """Average cost that only uses purchases made before each sale.
 
     Returns, per ticker, the units still held, their cost and the realised P&L so far.
     """
-    by_ticker = defaultdict(lambda: {"units": 0.0, "cost": 0.0, "realised": 0.0})
+    by_ticker = defaultdict(new_running_state)
 
-    for trade in sorted(trades, key=lambda t: t["date"]):
+    for trade in sorted(trades, key=trade_date):
         state = by_ticker[trade["ticker"]]
         if trade["kind"] == "buy":
             state["units"] += trade["units"]
