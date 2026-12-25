@@ -12,7 +12,7 @@ This project follows a 16-stock portfolio from its dated trades in an Excel work
 
 An investor who has held winners for years has to decide whether to sell some. A broker statement shows the total gain but not when money went in and out, and not how much of the portfolio rides on one idea. A wrong call is expensive either way: sell too much and you pay tax on the gain, sell too little and one sector can wipe out a large share of the portfolio.
 
-My goal was to give that investor the numbers the broker statement leaves out, and answer four questions with them. Each answer points to the step in "How I built it" that produces it.
+The broker statement leaves out the numbers that decision needs, and the four questions below fill them in.
 
 It has three parts:
 
@@ -28,7 +28,7 @@ Data: a paper (hypothetical) portfolio of 112 dated trades (80 buys, 32 sells) i
 
 **2. How much of it rides on one bet?** Most of it. Semiconductors are 62.3% of the value ($131,600), and NVIDIA alone is 45.1% ($95,286). Step 5.
 
-**3. What would a bad year for that bet cost?** If semiconductors fell 30%, the portfolio would lose $39,480, which is 18.7% of its value. Step 5 and the exposure table below.
+**3. What would a bad year for that bet cost?** If semiconductors fell 30% with the other holdings unchanged, the portfolio would lose $39,480, which is 18.7% of its value. Step 5 and the exposure table below.
 
 **4. What would it cost to reduce the bet?** Between $6,131 and $7,657 in tax and trading cost, depending on the policy. The second table below compares three policies by how much each cuts that loss. Step 8.
 
