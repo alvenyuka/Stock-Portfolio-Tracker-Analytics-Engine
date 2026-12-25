@@ -12,7 +12,7 @@ This project follows a 16-stock portfolio from its dated trades in an Excel work
 
 An investor who has held winners for years has to decide whether to sell some. A broker statement shows the total gain but not when money went in and out, and not how much of the portfolio rides on one idea. A wrong call is expensive either way: sell too much and you pay tax on the gain, sell too little and one sector can wipe out a large share of the portfolio.
 
-The project answers one question: **how much of this portfolio rides on one bet, and what would it cost to reduce it?**
+My goal was to give that investor the numbers the broker statement leaves out, and answer four questions with them. Each answer points to the step in "How I built it" that produces it.
 
 It has three parts:
 
@@ -22,13 +22,17 @@ It has three parts:
 
 Data: a paper (hypothetical) portfolio of 112 dated trades (80 buys, 32 sells) in 16 stocks, 2019 to 2025, valued on 29 September 2026. Prices come from Excel's own stock data feed.
 
-## Results
+## The questions and what I found
 
-- **Value and return.** The portfolio is worth $211,335. Its money-weighted annual return since 2019 (IRR, the single yearly rate that makes the dated cash in and out add up to today's value) is 32.2%. Total gain (realised plus unrealised) is $183,363.
-- **One sector holds most of the money.** Semiconductors are 62.3% of the value ($131,600). NVIDIA alone is 45.1% ($95,286).
-- **What a fall in that sector costs.** If semiconductors fell 30%, the portfolio would lose $39,480, which is 18.7% of its value.
-- **Risk-adjusted return.** The Sharpe ratio (return above the risk-free rate, divided by volatility, so higher means more return per unit of ups and downs) over the last 12 months is 1.21. Over the same 12 months the portfolio's current holdings returned 35.7% against 15.4% for the SPY index fund, with a 26.0% volatility and a worst peak-to-trough fall of 14.8%.
-- **Checks.** The validator re-derived 55 of 55 figures and all 25 tests pass.
+**1. How well has the portfolio done, once the timing of each trade is counted?** It is worth $211,335. Its money-weighted annual return since 2019 (IRR, the single yearly rate that makes the dated cash in and out add up to today's value) is 32.2%, and the total gain (realised plus unrealised) is $183,363. Over the last 12 months its current holdings returned 35.7% against 15.4% for the SPY index fund, with a 26.0% volatility and a worst peak-to-trough fall of 14.8%. The Sharpe ratio (return above the risk-free rate, divided by volatility, so higher means more return per unit of ups and downs) is 1.21. Steps 1 to 4.
+
+**2. How much of it rides on one bet?** Most of it. Semiconductors are 62.3% of the value ($131,600), and NVIDIA alone is 45.1% ($95,286). Step 5.
+
+**3. What would a bad year for that bet cost?** If semiconductors fell 30%, the portfolio would lose $39,480, which is 18.7% of its value. Step 5 and the exposure table below.
+
+**4. What would it cost to reduce the bet?** Between $6,131 and $7,657 in tax and trading cost, depending on the policy. The second table below compares three policies by how much each cuts that loss. Step 8.
+
+Every figure here is re-derived outside Excel: the validator rebuilt 55 of 55 figures and all 25 tests pass (steps 6 and 7).
 
 | Exposure (valued 29 Sep 2026) | Amount |
 |---|---:|
