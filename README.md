@@ -57,6 +57,16 @@ Capping semiconductors at 40% cuts the shock loss by $14,120 for $6,723. Capping
 
 *One sector holds most of the money.*
 
+## Choices I made
+
+Each line is a decision I made, the option I turned down, and why.
+
+- **IRR over the dated trades, not a CAGR.** A CAGR assumes all the money went in on day one, which treats recent purchases as if they had been held for years.
+- **One valuation-date cell, not TODAY().** Every return and price window ends on that cell, so the figures do not change each time the file is opened.
+- **Risk restated in dollars, not only percentages.** A decision to sell is weighed against money: the loss from a sector shock and the tax on selling.
+- **Average purchase price for cost basis, not first in, first out.** The validator prints the difference as an advisory, and total gain is the same under both.
+- **A checker outside Excel, not the workbook's own totals.** `validate_portfolio.py` rebuilds every calculated figure from the raw cells, and the tests damage one stored value to prove it notices.
+
 ## How I built it
 
 1. **Record the trades.** The ledger sheet in `Stock Portfolio.xlsx` lists every buy and sell with date, price and units. Everything else is calculated from it.
