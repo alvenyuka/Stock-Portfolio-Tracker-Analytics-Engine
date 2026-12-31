@@ -2,13 +2,15 @@
 
 I built an Excel workbook that follows a practice portfolio of 16 stocks. It shows a return of **32.2% a year**, which looks like great stock picking.
 
-It wasn't. Two chip companies, NVIDIA and AMD, made 70% of the profit. **Without them, the other 14 stocks returned 17.1% a year. The same money in SPY, a fund that follows the US market, returned 16.7%.**
+Most of it came from two stocks. NVIDIA and AMD, both chip companies, made 70% of the profit. Without them, the other 14 stocks returned **17.1% a year**. The same money in SPY, a fund that follows the US market, returned **16.7%**.
+
+So the big gain over the market rests on two stocks. That can be skill or luck, and one portfolio can't tell which.
 
 [![workbook validated](https://github.com/alvenyuka/Stock-Portfolio-Tracker-Analytics-Engine/actions/workflows/ci.yml/badge.svg)](https://github.com/alvenyuka/Stock-Portfolio-Tracker-Analytics-Engine/actions/workflows/ci.yml)
 
 ![Bar chart of yearly returns. Whole portfolio 32.2%, without NVIDIA 22.4%, without NVIDIA and AMD 17.1%, same money in SPY 16.7%](figures/return_with_and_without_chips.png)
 
-The portfolio is not real money. It is 112 practice trades from 2019 to 2025, valued on 29 September 2026.
+The portfolio is not real money. It is 112 practice trades from 2019 to 2025, valued at the closing prices of 28 September 2026.
 
 ## Where the profit came from
 
@@ -20,19 +22,21 @@ The portfolio is worth $211,335 and has made $183,363. The winners also grew unt
 
 If chip companies fell 30%, the portfolio would lose $39,480. Selling some would lower that, but it costs tax and fees.
 
-| Option | Money in chip companies | Loss if chips fall 30% | Cost of switching |
-|---|---:|---:|---:|
-| Do nothing | 62.3% | $39,480 | 0 |
-| Limit NVIDIA to 25% | 48.5% | $30,730 | $6,131 |
-| Limit every stock to 20% | 40.0% | $25,360 | $7,657 |
-| Limit chip companies to 40% | 40.0% | $25,360 | $6,724 |
+| Option | Largest stock | Money in chip companies | Loss if chips fall 30% | Cost of switching |
+|---|---:|---:|---:|---:|
+| Do nothing | 45.1% | 62.3% | $39,480 | 0 |
+| Limit NVIDIA to 25% | 25.0% | 48.5% | $30,730 | $6,131 |
+| Limit every stock to 20% | 20.0% | 40.0% | $25,360 | $7,657 |
+| Limit chip companies to 40% | 29.0% | 40.0% | $25,360 | $6,724 |
 
-**What I would do:** limit chip companies to 40%. It cuts that loss as much as limiting every stock, and costs $933 less.
+The last two options lose the same amount because both leave 40% in chip companies.
+
+**What I would do:** limit every stock to 20%. It costs $933 more than the last option, but no single company can then hurt as much. The limits are my judgement. Doing nothing is also fair for someone who can live with the $39,480 loss.
 
 ## I checked the records first
 
-- **22 of the 112 trade prices don't match the market.** For example, AMD is recorded at $30.98 for January 2020, when it closed at $49.10. With the same dollars at market prices, the return is 31.7% a year instead of 32.2%, so the main finding stands.
-- **An early version added sales when it should have subtracted them.** It showed $302,909 where the answer is $211,335. There is now a test for that mistake.
+- **22 of the 112 trade prices are more than 1% outside the market's range.** For example, AMD is recorded at $30.98 for January 2020, when it closed at $49.10. With the same dollars at market prices, the return is 31.7% a year instead of 32.2%, so the main finding stands.
+- **An early version added sales when it should have subtracted them.** It showed $302,909 when the right answer that day was $158,654. There is now a test for that mistake.
 - **Python works out 55 of the workbook's figures again.** All 55 match Excel.
 
 The [notebook](https://nbviewer.org/github/alvenyuka/Stock-Portfolio-Tracker-Analytics-Engine/blob/main/Portfolio_Check.ipynb) goes through these checks step by step.
@@ -46,7 +50,8 @@ The [notebook](https://nbviewer.org/github/alvenyuka/Stock-Portfolio-Tracker-Ana
 ## Limits
 
 - The trades are made up, so this is a lesson in reading returns, not a track record.
-- Dividends are left out for both the stocks and SPY.
+- I removed the two winners after seeing the results, and SPY still holds both of them.
+- Dividends are left out. With them, the other 14 stocks return 19.2% a year and SPY 18.2%.
 - All trades are dated 1 January, when markets are closed. I compare them with the first trading day.
 - The 30% fall is a "what if". The switching cost assumes 15% tax on gains and a 0.10% fee.
 

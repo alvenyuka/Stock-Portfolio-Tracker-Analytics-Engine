@@ -1,4 +1,4 @@
-"""Compare the portfolio with the market: were the trade prices real, and did picking stocks pay off?
+"""Compare the portfolio with the market: are the trade prices right, and where did the profit come from?
 
 Reads the trades from the workbook and past prices from market_prices.csv.
 Writes outputs/market_check.json and two charts in figures/.
@@ -26,6 +26,7 @@ def read_market_prices(path=ROOT / "market_prices.csv"):
                 "low": min(float(row["day_low"]), float(row["previous_close"])),
                 "high": max(float(row["day_high"]), float(row["previous_close"])),
                 "close": float(row["day_close"]),
+                "close_with_dividends": float(row["close_with_dividends"]),
             }
     return prices
 
@@ -52,12 +53,12 @@ def find_wrong_prices(trades, market):
     return wrong
 
 
-def reprice(trades, market, ticker=None):
+def reprice(trades, market, ticker=None, price_column="close"):
     """The same dollars on the same dates, at the market price. Give a ticker to put it all in that one."""
     repriced = []
     for trade in trades:
         name = ticker or trade["ticker"]
-        price = market[(name, trade["date"].isoformat())]["close"]
+        price = market[(name, trade["date"].isoformat())][price_column]
         repriced.append({**trade, "ticker": name, "price": price, "units": trade["amount"] / price})
     return repriced
 
@@ -105,7 +106,22 @@ def run():
         "same_money_in_spy": measure(reprice(trades, market, MARKET_FUND), latest, valuation_date),
         "corrected_whole_portfolio": measure(corrected, latest, valuation_date),
         "corrected_without_chips": measure(without(corrected, CHIP_STOCKS), latest, valuation_date),
+        "return_with_dividends": {
+            "whole_portfolio": with_dividends(trades, market, valuation_date),
+            "without_chips": with_dividends(without(trades, CHIP_STOCKS), market, valuation_date),
+            "same_money_in_spy": with_dividends(trades, market, valuation_date, MARKET_FUND),
+        },
     }
+
+
+def with_dividends(trades, market, valuation_date, ticker=None):
+    """Yearly return if every dividend had been put back into the same stock."""
+    latest = {}
+    for name, date in market:
+        if date == valuation_date.isoformat():
+            latest[name] = market[(name, date)]["close_with_dividends"]
+    repriced = reprice(trades, market, ticker, "close_with_dividends")
+    return measure(repriced, latest, valuation_date)["yearly_return"]
 
 
 def draw_returns(result, path):
@@ -130,10 +146,11 @@ def draw_returns(result, path):
 def draw_profit(result, path):
     import matplotlib.pyplot as plt
 
-    profits = sorted((profit, ticker) for ticker, profit in result["profit_by_stock"].items())
+    profit_by_stock = result["profit_by_stock"]
     figure, axis = plt.subplots(figsize=(8.5, 4.6))
-    for i, (profit, ticker) in enumerate(profits):
-        axis.barh(ticker, profit, color="#2b6cb0" if ticker in CHIP_STOCKS else "#a0aec0")
+    for i, ticker in enumerate(sorted(profit_by_stock, key=profit_by_stock.get)):
+        profit = profit_by_stock[ticker]
+        axis.barh("RTX" if ticker == "0R2N" else ticker, profit, color="#2b6cb0" if ticker in CHIP_STOCKS else "#a0aec0")
         axis.text(max(profit, 0) + 800, i, f"${profit:,.0f}" if profit >= 0 else f"-${-profit:,.0f}", va="center", fontsize=9)
     axis.set_title("Profit from each stock", loc="left")
     axis.set_xticks([])

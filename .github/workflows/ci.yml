@@ -26,5 +26,5 @@ jobs:
       - name: Test the validator against deliberately broken workbooks
         run: python -m pytest
 
-      - name: Re-derive every figure in the real workbook
+      - name: Work out the figures again and compare
         run: python validate_portfolio.py

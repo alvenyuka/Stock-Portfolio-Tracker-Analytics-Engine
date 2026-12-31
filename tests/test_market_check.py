@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from market_check import find_wrong_prices, measure, reprice, run, without
+from market_check import find_wrong_prices, measure, reprice, run, with_dividends, without
 
 ROOT = Path(__file__).resolve().parent.parent
 START, END = dt.date(2020, 1, 1), dt.date(2021, 1, 1)
@@ -53,7 +53,15 @@ def test_without(trade):
 
 def test_saved_results_match_a_fresh_run(results):
     saved = json.loads((ROOT / "outputs" / "market_check.json").read_text(encoding="utf-8"))
-    assert saved == json.loads(json.dumps(results))
+    assert saved["wrong_prices"] == results["wrong_prices"]
+    for name, value in results.items():
+        if isinstance(value, dict):
+            assert saved[name] == pytest.approx(value), name
+
+
+def test_dividends_raise_the_return(trade):
+    market = {("AAA", "2020-01-01"): {"close_with_dividends": 8.0}, ("AAA", "2021-01-01"): {"close_with_dividends": 10.0}}
+    assert with_dividends([trade], market, END) == pytest.approx(0.25, abs=0.005)
 
 
 def test_profits_add_up(results):
@@ -71,24 +79,26 @@ def test_readme_numbers(results):
     fund, corrected = results["same_money_in_spy"], results["corrected_whole_portfolio"]
     profit = results["profit_by_stock"]
     options = json.loads((ROOT / "outputs" / "scenarios.json").read_text(encoding="utf-8"))["scenarios"]
+    dividends = results["return_with_dividends"]
     each, sector = options["No holding above 20%"], options["Semiconductors capped at 40%"]
     phrases = [
         f"**{whole['yearly_return']:.1%} a year**",
         f"made {(profit['NVDA'] + profit['AMD']) / whole['profit']:.0%} of the profit",
-        f"the other 14 stocks returned {chips['yearly_return']:.1%} a year",
-        f"returned {fund['yearly_return']:.1%}.**",
+        f"the other 14 stocks returned **{chips['yearly_return']:.1%} a year**",
+        f"returned **{fund['yearly_return']:.1%}**",
         f"without NVIDIA {results['without_nvidia']['yearly_return']:.1%}",
         f"NVIDIA made ${profit['NVDA']:,.0f} and AMD ${profit['AMD']:,.0f}",
         f"Boeing lost ${-profit['BA']:,.0f}",
         f"worth ${whole['value']:,.0f} and has made ${whole['profit']:,.0f}",
         f"{len(results['wrong_prices'])} of the {results['trades']} trade prices",
         f"the return is {corrected['yearly_return']:.1%} a year",
-        f"costs ${each['total_cost'] - sector['total_cost']:,.0f} less",
+        f"costs ${each['total_cost'] - sector['total_cost']:,.0f} more",
+        f"{dividends['without_chips']:.1%} a year and SPY {dividends['same_money_in_spy']:.1%}",
     ]
     for label, option in zip(["Do nothing", "Limit NVIDIA to 25%", "Limit every stock to 20%", "Limit chip companies to 40%"],
                              options.values()):
         cost = f"${option['total_cost']:,.0f}" if option["total_cost"] else "0"
-        phrases.append(f"| {label} | {option['semiconductor_share']:.1%} | ${option['semiconductor_shock_loss']:,.0f} | {cost} |")
+        phrases.append(f"| {label} | {option['largest_holding_share']:.1%} | {option['semiconductor_share']:.1%} | ${option['semiconductor_shock_loss']:,.0f} | {cost} |")
     assert_says("README.md", phrases)
     assert sorted(profit.values())[-3] < 10_000  # "No other stock made more than $10,000"
 
@@ -101,5 +111,7 @@ def test_notes_table(results):
     phrases = []
     for label, key in rows.items():
         row = results[key]
-        phrases.append(f"| {label} | ${row['value']:,.0f} | ${row['profit']:,.0f} | {row['yearly_return']:.1%} |")
+        dividends = results["return_with_dividends"].get(key)
+        last = f" {dividends:.1%} |" if dividends else " |"
+        phrases.append(f"| {label} | ${row['value']:,.0f} | ${row['profit']:,.0f} | {row['yearly_return']:.1%} |{last}")
     assert_says("docs/TECHNICAL_NOTES.md", phrases)

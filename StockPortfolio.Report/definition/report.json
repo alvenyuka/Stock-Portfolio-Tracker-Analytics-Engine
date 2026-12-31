@@ -7,7 +7,7 @@
       "type": "SharedResources"
     },
     "customTheme": {
-      "name": "StockPortfolioBoutiqueLedger.json",
+      "name": "StockPortfolioTheme.json",
       "reportVersionAtImport": "5.55",
       "type": "RegisteredResources"
     }
@@ -20,8 +20,8 @@
       "items": [
         {
           "type": "CustomTheme",
-          "name": "StockPortfolioBoutiqueLedger.json",
-          "path": "StockPortfolioBoutiqueLedger.json"
+          "name": "StockPortfolioTheme.json",
+          "path": "StockPortfolioTheme.json"
         }
       ]
     }

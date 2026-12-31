@@ -31,8 +31,10 @@ def set_cached_value(path: Path, sheet: str, cell_ref: str, value, *, as_error: 
     path = Path(path)
     with zipfile.ZipFile(path) as zf:
         part = _sheet_part(zf, sheet)
-        parts = {n: zf.read(n) for n in zf.namelist()}
         order = zf.namelist()
+        parts = {}
+        for name in order:
+            parts[name] = zf.read(name)
 
     xml = parts[part].decode("utf-8")
     pattern = re.compile(rf'(<c r="{cell_ref}"[^>]*?)(/>|>(.*?)</c>)', re.DOTALL)

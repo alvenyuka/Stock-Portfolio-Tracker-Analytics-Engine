@@ -23,7 +23,7 @@ md("""
 My practice portfolio of 16 stocks shows a return of 32.2% a year. Before believing that, I check the trades, find where the profit came
 from, and compare it with putting the same money into SPY, a fund that follows the US market.
 
-**Result:** NVIDIA and AMD made 70% of the profit. The other 14 stocks did about as well as the market.
+**Result:** NVIDIA and AMD made 70% of the profit. The other 14 stocks did only a little better than the market.
 
 ## 1. Inspect the trades
 """)
@@ -54,8 +54,10 @@ sold = ledger[ledger["kind"] == "sell"].groupby("ticker")["units"].sum()
 print("Stocks with more sold than bought:", (sold > bought).sum())
 """)
 md("""
-The sums are fine. But every trade is dated 1 January, when markets are closed. My note in the workbook says the prices are closing prices from the
-first trading day of each year, so I can check that.
+The sums are fine. But every trade is dated 1 January, when markets are closed. The prices are meant to be closing prices from the first trading day of each
+year, so I can check that. `0R2N` is RTX, bought in London.
+
+To be fair, I accept any price in that day's range or the close before it, give or take 1%.
 
 ## 2. Compare the prices with the market
 """)
@@ -63,12 +65,13 @@ code("""
 market = read_market_prices()
 wrong = pd.DataFrame(find_wrong_prices(trades, market))
 wrong["difference, %"] = (wrong["recorded"] / wrong["market"] - 1) * 100
-print(f"{len(wrong)} of {len(trades)} prices are more than 1% outside the market's range that day")
+print(f"{len(wrong)} of {len(trades)} prices are more than 1% outside that range")
 print(wrong["ticker"].value_counts().to_string())
 wrong.sort_values("difference, %", key=abs, ascending=False).head(8)
 """)
 md("""
-**22 prices are wrong, and some by a lot.** RTX in January 2019 is recorded at nearly twice the market price.
+**22 prices don't match, and some are far off.** AMD in January 2020 is recorded at $30.98, when it closed at $49.10. RTX looks worst, but that is partly because
+it split off two companies in 2020 and the market prices are adjusted for that.
 
 ## 3. Correct them and see if the answer changes
 
@@ -96,8 +99,7 @@ for ticker in latest:
     profits[ticker] = measure(without(trades, others), latest, valuation_date)["profit"]
 profits = pd.Series(profits).sort_values()
 
-colors = ["#2b6cb0" if ticker in ["NVDA", "AMD"] else "#a0aec0" for ticker in profits.index]
-ax = profits.plot.barh(figsize=(8, 4.5), color=colors)
+ax = profits.rename({"0R2N": "RTX"}).plot.barh(figsize=(8, 4.5), color="#2b6cb0")
 ax.set_title("Profit from each stock, $", loc="left")
 ax.spines[["top", "right"]].set_visible(False)
 plt.show()
@@ -127,8 +129,8 @@ returns = pd.DataFrame(rows).T["yearly_return"] * 100
 returns.rename("Return a year, %").to_frame()
 """)
 md("""
-**The other 14 stocks returned 17.1% a year and the market 16.7%.** That is nearly the same. The big return came from two chip companies, not from
-picking 16 good stocks.
+**The other 14 stocks returned 17.1% a year and the market 16.7%.** The big gain over the market came from two chip companies. That can be skill or luck, and one
+portfolio can't tell which.
 
 ## 6. What the bet puts at risk
 
@@ -137,13 +139,14 @@ hold less.
 """)
 code("""
 options = pd.DataFrame(run_scenarios()["scenarios"]).T
-options = options[["semiconductor_share", "semiconductor_shock_loss", "total_cost"]].astype(float)
-options["semiconductor_share"] *= 100
-options.columns = ["In chip companies, %", "Loss if chips fall 30%, $", "Tax and fees to switch, $"]
+options = options[["largest_holding_share", "semiconductor_share", "semiconductor_shock_loss", "total_cost"]].astype(float)
+options[["largest_holding_share", "semiconductor_share"]] *= 100
+options.columns = ["Largest stock, %", "In chip companies, %", "Loss if chips fall 30%, $", "Tax and fees to switch, $"]
 options
 """)
 md("""
-Limiting chip companies to 40% cuts that loss as much as limiting every stock to 20%, and costs less.
+The last two options lose the same because both leave 40% in chips. I would limit every stock to 20%: it costs $933 more, but no single company can then hurt as
+much. The limits are my judgement.
 
 ## 7. What I take from this
 
@@ -154,7 +157,8 @@ Limiting chip companies to 40% cuts that loss as much as limiting every stock to
 **Limits**
 
 - The trades are made up, so this is not a track record.
-- Dividends are left out for both the stocks and SPY.
+- I removed the two winners after seeing the results, and SPY still holds both of them.
+- Dividends are left out. With them, the other 14 stocks return 19.2% a year and SPY 18.2%.
 - The 30% fall, 15% tax and 0.10% fee are my assumptions.
 """)
 

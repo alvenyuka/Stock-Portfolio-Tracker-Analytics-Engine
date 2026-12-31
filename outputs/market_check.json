@@ -168,9 +168,9 @@
     "yearly_return": 0.1706780869752128
   },
   "same_money_in_spy": {
-    "value": 88607.12499354922,
-    "profit": 60635.04839354922,
-    "yearly_return": 0.16651423574080082
+    "value": 88770.61105248785,
+    "profit": 60798.534452487846,
+    "yearly_return": 0.16681888437127645
   },
   "corrected_whole_portfolio": {
     "value": 205982.685933262,
@@ -181,5 +181,10 @@
     "value": 81085.20810518521,
     "profit": 56538.870805185215,
     "yearly_return": 0.17347178812097963
+  },
+  "return_with_dividends": {
+    "whole_portfolio": 0.3267019860194643,
+    "without_chips": 0.19202139484078418,
+    "same_money_in_spy": 0.18235304594171453
   }
 }
