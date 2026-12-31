@@ -1,34 +1,9 @@
-"""Re-derive the workbook's figures from its raw inputs, outside the spreadsheet.
+"""Work out the workbook's figures again in Python and compare them with Excel.
 
-The Validation tab reports its own checks passing. Those checks are computed by
-the same workbook whose formulas are in question, so they carry no independent
-weight. This script is the outside opinion.
+It reads only the inputs (trades, prices, betas, interest rate, valuation date), never the workbook's own checks.
+Exits 0 when all 55 figures match and 1 otherwise, so GitHub can run it.
 
-It reads only inputs:
-
-* the Ledger: date, ticker, buy or sell, price, units and amount of every trade;
-* each holding's current price, and the Stocks data type betas;
-* the 12 months of daily closes on the Price History sheet, and the SPY closes;
-* the risk-free rate, the market return and the valuation date (one input cell,
-  named ValuationDate, that every IRR and price window ends on).
-
-From those it rebuilds holdings net of sales, cost basis at average purchase
-cost, realised and unrealised P&L, money-weighted returns (XIRR), the 12-month
-back-cast of the current holdings, every risk ratio and the money-at-risk block,
-then compares each with the figure the workbook reports. It never reads a tick, a
-banner or a pass count.
-
-Cost basis follows the workbook: average cost over all purchases of a stock. A
-running (moving) average, which only uses purchases made before each sale, is
-printed alongside as an advisory, because the two differ for every holding that
-was bought again after a sale.
-
-Usage:
-
-    python validate_portfolio.py                    # defaults to the workbook here
-    python validate_portfolio.py path/to/Book.xlsx
-
-Exits 0 when everything reconciles, 1 otherwise, so it can run in CI.
+Run: python validate_portfolio.py
 """
 from __future__ import annotations
 

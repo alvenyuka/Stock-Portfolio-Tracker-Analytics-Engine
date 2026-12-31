@@ -1,21 +1,6 @@
-"""Change one cached cell value in an .xlsx without disturbing anything else.
+"""Change one stored value in an .xlsx file.
 
-openpyxl cannot do this. It loads either formulas or cached results, never both,
-so saving with it writes the formulas back and discards every cached value in
-the file. A validator reading the result then sees None in every formula cell,
-which makes a fault injection test fail for a reason that has nothing to do with
-the fault.
-
-An .xlsx is a zip of XML. A formula cell looks like:
-
-    <c r="B6" s="12"><f>SUM(C10:C25)</f><v>759580.0017</v></c>
-
-The cached result is the <v> element. Rewriting just that leaves the formula,
-the styles and every other cell untouched, which is what a test needs: one
-deliberate change against an otherwise identical workbook.
-
-Error values are stored the same way with a type attribute, as t="e" and a <v>
-holding the error text, which is how a division by zero is represented.
+Saving with openpyxl would wipe every stored result, so this edits the file's XML directly.
 """
 from __future__ import annotations
 

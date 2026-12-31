@@ -1,20 +1,4 @@
-"""Tests for validate_portfolio.py, by breaking a copy of the workbook.
-
-A validator that has only ever seen a correct workbook proves nothing. It would
-report every figure as matching just as confidently if its comparisons were
-inverted, its tolerance were infinite, or it were reading the wrong cells. The
-only way to know it works is to hand it a workbook that is wrong and confirm it
-says so, and to name which figure is wrong.
-
-Each test copies the workbook, changes one cell, and asserts that specific
-failure is reported. They cover every group the validator checks: holdings
-rebuilt from the ledger, portfolio totals, concentration, the 12-month back-cast
-and the CAPM and risk ratios.
-
-Several reproduce defects this workbook really had: sales added to positions
-instead of netted, a volatility that was not measured from prices, and a cell in
-error that a pass count skipped rather than failed.
-"""
+"""Break a copy of the workbook in different ways and check that the validator names the broken figure."""
 import os
 import shutil
 import stat
