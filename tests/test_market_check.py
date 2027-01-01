@@ -87,6 +87,7 @@ def test_readme_numbers(results):
         f"the other 14 stocks returned **{chips['yearly_return']:.1%} a year**",
         f"returned **{fund['yearly_return']:.1%}**",
         f"without NVIDIA {results['without_nvidia']['yearly_return']:.1%}",
+        f"fell from {whole['yearly_return']:.1%} to {results['without_nvidia']['yearly_return']:.1%}, then to {chips['yearly_return']:.1%}",
         f"NVIDIA made ${profit['NVDA']:,.0f} and AMD ${profit['AMD']:,.0f}",
         f"Boeing lost ${-profit['BA']:,.0f}",
         f"worth ${whole['value']:,.0f} and has made ${whole['profit']:,.0f}",

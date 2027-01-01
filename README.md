@@ -39,12 +39,21 @@ The last two options lose the same amount because both leave 40% in chip compani
 - **An early version added sales when it should have subtracted them.** It showed $302,909 when the right answer that day was $158,654. There is now a test for that mistake.
 - **Python works out 55 of the workbook's figures again.** All 55 match Excel.
 
-The [notebook](https://nbviewer.org/github/alvenyuka/Stock-Portfolio-Tracker-Analytics-Engine/blob/main/Portfolio_Check.ipynb) goes through these checks step by step.
+## From 112 trades to one answer
+
+1. **Inspected the trades.** Nothing was missing or repeated, and no stock was sold more than it was bought. But every trade is dated 1 January, when markets are closed, so I had to ask where the prices came from. That is how I found the 22 above.
+2. **Worked out the profit.** For each stock: what it is worth today, plus money from sales, minus money spent.
+3. **Worked out the yearly return** with Excel's `XIRR` function.
+4. **Took out the biggest winner, then the next.** The return fell from 32.2% to 22.4%, then to 17.1%.
+5. **Gave the market the same chance.** I replaced every trade with the same dollars, on the same date, in SPY.
+6. **Tested the risk.** I worked out what a fall in chip companies would cost under each option, along with the tax and fees to get there.
+
+The [notebook](https://nbviewer.org/github/alvenyuka/Stock-Portfolio-Tracker-Analytics-Engine/blob/main/Portfolio_Check.ipynb) shows the price check, the returns and the comparison with SPY.
 
 ## Choices I made
 
 - **I compare with a market fund, not only with zero.** A profit means little until you know what doing nothing clever would have made.
-- **The return counts the date of every trade instead of growing one total from start to end.** Money added in 2024 has not been growing since 2019.
+- **The return follows each trade's date instead of growing one total from start to end.** Money added in 2024 has not been growing since 2019.
 - **I left the 22 wrong prices in the workbook rather than quietly changing them.** The corrected result is shown beside the original.
 
 ## Limits
@@ -52,7 +61,7 @@ The [notebook](https://nbviewer.org/github/alvenyuka/Stock-Portfolio-Tracker-Ana
 - The trades are made up, so this is a lesson in reading returns, not a track record.
 - I removed the two winners after seeing the results, and SPY still holds both of them.
 - Dividends are left out. With them, the other 14 stocks return 19.2% a year and SPY 18.2%.
-- All trades are dated 1 January, when markets are closed. I compare them with the first trading day.
+- I compare each 1 January trade with the first trading day of that year.
 - The 30% fall is a "what if". The switching cost assumes 15% tax on gains and a 0.10% fee.
 
 ## How to run it
