@@ -1,0 +1,190 @@
+{
+  "trades": 112,
+  "wrong_prices": [
+    {
+      "ticker": "AMD",
+      "date": "2020-01-01",
+      "recorded": 30.98,
+      "market": 49.1
+    },
+    {
+      "ticker": "AMD",
+      "date": "2021-01-01",
+      "recorded": 89.33,
+      "market": 92.3
+    },
+    {
+      "ticker": "AMD",
+      "date": "2022-01-01",
+      "recorded": 110.93,
+      "market": 150.24
+    },
+    {
+      "ticker": "AMD",
+      "date": "2024-01-01",
+      "recorded": 104.7,
+      "market": 138.58
+    },
+    {
+      "ticker": "AMD",
+      "date": "2025-01-01",
+      "recorded": 126.16,
+      "market": 120.63
+    },
+    {
+      "ticker": "JPM",
+      "date": "2022-01-01",
+      "recorded": 167.89,
+      "market": 161.7
+    },
+    {
+      "ticker": "META",
+      "date": "2023-01-01",
+      "recorded": 128.31,
+      "market": 124.74
+    },
+    {
+      "ticker": "C",
+      "date": "2023-01-01",
+      "recorded": 47.94,
+      "market": 45.78
+    },
+    {
+      "ticker": "0R2N",
+      "date": "2019-01-01",
+      "recorded": 133.31,
+      "market": 68.16
+    },
+    {
+      "ticker": "0R2N",
+      "date": "2020-01-01",
+      "recorded": 149.88,
+      "market": 96.38
+    },
+    {
+      "ticker": "0R2N",
+      "date": "2025-01-01",
+      "recorded": 119.24,
+      "market": 116.01
+    },
+    {
+      "ticker": "WMT",
+      "date": "2019-01-01",
+      "recorded": 30.24,
+      "market": 31.11
+    },
+    {
+      "ticker": "WMT",
+      "date": "2021-01-01",
+      "recorded": 46.12,
+      "market": 48.84
+    },
+    {
+      "ticker": "HMC",
+      "date": "2019-01-01",
+      "recorded": 24.31,
+      "market": 26.48
+    },
+    {
+      "ticker": "HMC",
+      "date": "2020-01-01",
+      "recorded": 27.78,
+      "market": 28.64
+    },
+    {
+      "ticker": "HMC",
+      "date": "2022-01-01",
+      "recorded": 29.3,
+      "market": 28.82
+    },
+    {
+      "ticker": "HMC",
+      "date": "2023-01-01",
+      "recorded": 23.71,
+      "market": 23.27
+    },
+    {
+      "ticker": "HMC",
+      "date": "2025-01-01",
+      "recorded": 26.29,
+      "market": 28.43
+    },
+    {
+      "ticker": "TM",
+      "date": "2020-01-01",
+      "recorded": 136.27,
+      "market": 142.24
+    },
+    {
+      "ticker": "TM",
+      "date": "2021-01-01",
+      "recorded": 147.45,
+      "market": 153.29
+    },
+    {
+      "ticker": "TM",
+      "date": "2022-01-01",
+      "recorded": 196.42,
+      "market": 186.29
+    },
+    {
+      "ticker": "TM",
+      "date": "2025-01-01",
+      "recorded": 170.54,
+      "market": 193.12
+    }
+  ],
+  "profit_by_stock": {
+    "AMD": 34748.2799,
+    "GOOG": 9615.598300000001,
+    "AMZN": 3790.7908999999995,
+    "AAPL": 8411.855199999998,
+    "BLK": 3101.8260999999998,
+    "CVX": 1652.6113000000018,
+    "C": 4022.386400000001,
+    "F": 479.66879999999946,
+    "HMC": 91.40199999999913,
+    "JPM": 5920.4580000000005,
+    "META": 9520.437199999997,
+    "NVDA": 93425.99560000002,
+    "0R2N": 2712.2942999999987,
+    "BA": -1641.1154999999999,
+    "TM": 697.8584000000014,
+    "WMT": 6812.495600000004
+  },
+  "whole_portfolio": {
+    "value": 211334.9191,
+    "profit": 183362.8425,
+    "yearly_return": 0.3222790093320512
+  },
+  "without_nvidia": {
+    "value": 116049.05810000001,
+    "profit": 89936.8469,
+    "yearly_return": 0.22435350808861887
+  },
+  "without_chips": {
+    "value": 79734.90429999998,
+    "profit": 55188.56699999998,
+    "yearly_return": 0.1706780869752128
+  },
+  "same_money_in_spy": {
+    "value": 88770.61105248785,
+    "profit": 60798.534452487846,
+    "yearly_return": 0.16681888437127645
+  },
+  "corrected_whole_portfolio": {
+    "value": 205982.685933262,
+    "profit": 178010.609333262,
+    "yearly_return": 0.3173479110112062
+  },
+  "corrected_without_chips": {
+    "value": 81085.20810518521,
+    "profit": 56538.870805185215,
+    "yearly_return": 0.17347178812097963
+  },
+  "return_with_dividends": {
+    "whole_portfolio": 0.3267019860194643,
+    "without_chips": 0.19202139484078418,
+    "same_money_in_spy": 0.18235304594171453
+  }
+}

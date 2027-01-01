@@ -1,15 +1,6 @@
-"""
-make_figures.py: draw the README charts from the workbook's stored values.
+"""Draw the sector chart and the 12-month chart from the values stored in the workbook.
 
-Reads the cached results in Stock Portfolio.xlsx (the same values validate_portfolio.py
-rebuilds and checks), so the charts match the validated figures. Opening the workbook in
-Excel would refresh prices; reading it here does not.
-
-Writes:
-  figures/portfolio_vs_spy.png   12-month value of today's holdings against SPY, both indexed to 100
-  figures/sector_exposure.png    market value by sector
-
-Run: python make_figures.py   (needs matplotlib)
+Run: python make_figures.py
 """
 from pathlib import Path
 

@@ -1,35 +1,8 @@
-"""What would reducing the concentration cost, and what would it buy?
+"""What would it cost to hold less in chip companies, and how much smaller would a loss be?
 
-The README's finding is that the portfolio's return is mostly one bet: NVIDIA is 45% of
-its value and semiconductors 62%, and it names trimming NVIDIA as the lever that changes
-the risk most. This script puts numbers on that recommendation. It rebalances the
-current holdings under three policies, then measures each one with the same arithmetic
-validate_portfolio.py uses (and checks that the current portfolio reproduces the
-validator's figures exactly):
+Writes outputs/scenarios.json. The 15% tax and 0.10% trading fee below are my assumptions.
 
-    NVIDIA capped at 25%         sell NVIDIA down to 25% of value, spread the proceeds
-                                 over the other holdings in proportion to their value
-    no holding above 20%         the same rule applied to every holding
-    semiconductors capped at 40% scale both semiconductor holdings down together
-
-For each policy it reports the money at risk (largest-sector shock, 1-day historical VaR,
-worst 12-month drawdown), concentration (largest holding and sector, effective number of
-holdings), volatility and beta against SPY, and what getting there would cost.
-
-Assumptions, stated here because they drive the cost lines and are not in the workbook:
-
-    TAX_RATE      15% on net realised gains (a common long-term capital-gains rate; set it
-                  to the investor's own)
-    TRADING_COST  0.10% of the value traded, both sides
-
-The risk figures use the same 12-month back-cast as the workbook: today's (or the
-rebalanced) units valued at each of the last 251 closes. RTX's London listing has no
-price history and stays out of the back-cast, as it does in the workbook. The back-cast
-describes how the holdings would have behaved, not returns that were earned.
-
-Writes outputs/scenarios.json and figures/rebalancing.png.
-
-Usage:  python scenarios.py [path/to/Book.xlsx]
+Run: python scenarios.py
 """
 from __future__ import annotations
 
@@ -300,53 +273,8 @@ def run(path: Path = DEFAULT) -> dict:
     return result
 
 
-def plot(result: dict, path: Path) -> None:
-    """Money at risk and the one-off cost of each policy, side by side."""
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    scenarios = result["scenarios"]
-    names = list(scenarios)
-
-    def column(key, sign=1):
-        """One figure under each policy (sign=-1 turns a negative drawdown into a positive loss)."""
-        figures = []
-        for name in names:
-            figures.append(sign * scenarios[name][key])
-        return figures
-
-    # (legend label, values under each policy, colour)
-    series = [("Loss if semiconductors fell 30%", column("semiconductor_shock_loss"), "#c0392b"),
-              ("Worst 12-month drawdown", column("max_drawdown_usd", sign=-1), "#dd8452"),
-              ("1-day VaR (95%)", column("var_95_1d_usd"), "#4c72b0"),
-              ("One-off cost: tax + trading", column("total_cost"), "#7f7f7f")]
-    fig, ax = plt.subplots(figsize=(9.5, 4.6))
-    width = 0.2
-    for i, (label, vals, colour) in enumerate(series):
-        # four bars per policy, centred on the policy's tick
-        xs = []
-        for k in range(len(names)):
-            xs.append(k + (i - 1.5) * width)
-        thousands = []
-        for v in vals:
-            thousands.append(v / 1000)
-        ax.bar(xs, thousands, width, label=label, color=colour)
-    ax.set_xticks(range(len(names)))
-    ax.set_xticklabels(names, fontsize=9)
-    ax.set_ylabel("US$ thousands")
-    ax.set_title("Money at risk under each rebalancing policy, and what the rebalance costs", loc="left", fontsize=11)
-    ax.legend(frameon=False, fontsize=8, ncol=2)
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    fig.tight_layout()
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
-
-
 def main(argv) -> int:
-    """Run the scenarios, print the comparison and write the JSON and chart."""
+    """Run the scenarios, print the comparison and write the JSON."""
     path = Path(argv[1]) if len(argv) > 1 else DEFAULT
     result = run(path)
     # (row label, key in each scenario, number format)
@@ -382,9 +310,7 @@ def main(argv) -> int:
           f"sector shock {assumptions['sector_shock']:.0%}.")
     (ROOT / "outputs").mkdir(exist_ok=True)
     (ROOT / "outputs" / "scenarios.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    (ROOT / "figures").mkdir(exist_ok=True)
-    plot(result, ROOT / "figures" / "rebalancing.png")
-    print("wrote outputs/scenarios.json and figures/rebalancing.png")
+    print("wrote outputs/scenarios.json")
     return 0
 
 

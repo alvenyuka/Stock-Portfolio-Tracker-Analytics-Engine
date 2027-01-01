@@ -1,34 +1,9 @@
-"""Re-derive the workbook's figures from its raw inputs, outside the spreadsheet.
+"""Work out the workbook's figures again in Python and compare them with Excel.
 
-The Validation tab reports its own checks passing. Those checks are computed by
-the same workbook whose formulas are in question, so they carry no independent
-weight. This script is the outside opinion.
+It reads only the inputs (trades, prices, betas, interest rate, valuation date), never the workbook's own checks.
+Exits 0 when all 55 figures match and 1 otherwise, so GitHub can run it.
 
-It reads only inputs:
-
-* the Ledger: date, ticker, buy or sell, price, units and amount of every trade;
-* each holding's current price, and the Stocks data type betas;
-* the 12 months of daily closes on the Price History sheet, and the SPY closes;
-* the risk-free rate, the market return and the valuation date (one input cell,
-  named ValuationDate, that every IRR and price window ends on).
-
-From those it rebuilds holdings net of sales, cost basis at average purchase
-cost, realised and unrealised P&L, money-weighted returns (XIRR), the 12-month
-back-cast of the current holdings, every risk ratio and the money-at-risk block,
-then compares each with the figure the workbook reports. It never reads a tick, a
-banner or a pass count.
-
-Cost basis follows the workbook: average cost over all purchases of a stock. A
-running (moving) average, which only uses purchases made before each sale, is
-printed alongside as an advisory, because the two differ for every holding that
-was bought again after a sale.
-
-Usage:
-
-    python validate_portfolio.py                    # defaults to the workbook here
-    python validate_portfolio.py path/to/Book.xlsx
-
-Exits 0 when everything reconciles, 1 otherwise, so it can run in CI.
+Run: python validate_portfolio.py
 """
 from __future__ import annotations
 
@@ -82,13 +57,12 @@ MONEY = {"shock": "C72", "top_sector": "C73", "loss": "C74", "mdd_usd": "C75", "
 class Result:
     """One figure re-derived from the ledger or prices, compared with the figure the workbook reports."""
 
-    def __init__(self, group, label, derived, reported, tol=None, note=None):
+    def __init__(self, group, label, derived, reported, tol=None):
         self.group = group
         self.label = label
         self.derived = derived
         self.reported = reported
         self.tol = tol
-        self.note = note
 
     @property
     def ok(self):
@@ -205,7 +179,7 @@ def new_position():
 
 
 def positions(trades):
-    """Per-ticker totals from the trades: units and amounts bought and sold, net units, pooled average cost, cost basis, realised gain and cash flows."""
+    """Totals for each stock: units, average cost, profit on sales and cash flows."""
     by_ticker = defaultdict(new_position)
 
     for trade in trades:
@@ -272,9 +246,9 @@ def uses_today(path):
     return hits
 
 
-def add_check(checks, group, label, derived, reported, tol=None, note=None):
+def add_check(checks, group, label, derived, reported, tol=None):
     """Append one derived-versus-reported comparison to the list of checks."""
-    checks.append(Result(group, label, derived, reported, tol=tol, note=note))
+    checks.append(Result(group, label, derived, reported, tol=tol))
 
 
 def add_gap_check(checks, group, label, pairs, tol=None):
@@ -295,10 +269,7 @@ def add_gap_check(checks, group, label, pairs, tol=None):
     add_check(checks, group, label, 0.0, largest_gap, tol=tol)
 
 
-# ---------------------------------------------------------------------------
-# One function per check group. Each adds its checks to the list in the order
-# the report prints them, and returns the figures the later groups need.
-# ---------------------------------------------------------------------------
+# One function per group of checks, in the order the report prints them.
 
 def check_holdings(checks, wb, trades, pos, asof):
     """Group 1: units, cost basis, market value, P&L, weight and XIRR of each holding.
@@ -476,7 +447,16 @@ def check_concentration(checks, wb, holdings, mv_total):
               effective_positions, num(ra[RA["eff_pos"]].value))
     add_check(checks, group, "largest / smallest position ratio",
               max(weights) / min(weights), num(ra[RA["spread"]].value))
-    return sectors, weights, effective_positions
+
+    # Add up the holdings by sector, to compare with the workbook's own sector table later.
+    dash = wb["Dashboard"]
+    value_by_sector = defaultdict(float)
+    for i, h in enumerate(holdings):
+        value_by_sector[dash.cell(DASH_FIRST + i, 3).value] += h["market_value"]
+    rebuilt_sectors = []
+    for name, market_value in value_by_sector.items():
+        rebuilt_sectors.append({"name": name, "market_value": market_value})
+    return rebuilt_sectors, weights, effective_positions
 
 
 def check_backcast(checks, wb, holdings, mv_total):
@@ -637,9 +617,7 @@ def check_capm(checks, wb, holdings, weights, backcast):
     add_check(checks, group, "Sortino = (12m return - Rf) / downside deviation",
               (ret12 - rf) / backcast["downside"], num(ra[RA["sortino"]].value))
     add_check(checks, group, "Calmar = 12m return / |max drawdown|", ret12 / abs(backcast["max_drawdown"]),
-              num(ra[RA["calmar"]].value),
-              note=("A cell in error here would still leave a Validation tab that skips "
-                    "errors printing ALL PASS; this workbook's tab now counts errors as failures."))
+              num(ra[RA["calmar"]].value))
     add_check(checks, group, "parametric VaR 95% = CAPM return - 1.645 x volatility",
               capm - 1.645 * vol, num(ra[RA["var95"]].value))
     add_check(checks, group, "parametric VaR 99% = CAPM return - 2.326 x volatility",
@@ -794,16 +772,13 @@ def main(argv):
             failed += 1
             print(f"    FAIL  {check.label}")
             print(f"            {check.detail}")
-            if check.note:
-                for line in _wrap(check.note, 64):
-                    print(f"            {line}")
 
     print("\n" + "-" * 78)
-    print(f"{len(checks) - failed} of {len(checks)} figures re-derived independently and matched.")
+    print(f"{len(checks) - failed} of {len(checks)} figures worked out again and matched.")
     if failed:
         print(f"{failed} FAILED. The workbook disagrees with its own inputs on these.")
         return 1
-    print("Every figure was rebuilt from the ledger, prices and inputs, and agrees with the workbook.")
+    print("Every figure agrees with the workbook.")
     print_report(report)
     return 0
 
@@ -813,7 +788,7 @@ def print_report(report):
     since = report["since"]
     shock = report["shock"]
     print()
-    print("  Headline figures (re-derived above)")
+    print("  Headline figures")
     print(f"    annual return since {since} (XIRR)                  {report['irr']:>11.1%}")
     if report["spy12"] is not None:
         print(f"    12-month return, current holdings vs SPY       {report['ret12']:>6.1%} vs {report['spy12']:.1%}")
@@ -840,20 +815,6 @@ def print_report(report):
     print(f"    cost basis      pooled average {report['pooled_cost']:>10,.0f}   running average {report['running_cost']:>10,.0f}")
     print("    The workbook pools every purchase of a stock; a running average uses only")
     print("    purchases made before each sale. Total gain is the same under both.")
-
-
-def _wrap(text, width):
-    """Split text into lines of at most `width` characters, breaking between words."""
-    words, line, out = text.split(), "", []
-    for w in words:
-        if len(line) + len(w) + 1 > width:
-            out.append(line)
-            line = w
-        else:
-            line = f"{line} {w}".strip()
-    if line:
-        out.append(line)
-    return out
 
 
 if __name__ == "__main__":

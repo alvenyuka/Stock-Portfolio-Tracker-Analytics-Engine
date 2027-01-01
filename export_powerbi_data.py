@@ -1,9 +1,6 @@
-"""Write the four CSVs the Power BI report reads, from the workbook's stored values.
+"""Write the four CSV files the Power BI report reads, from the values stored in the workbook.
 
-The report (StockPortfolio.pbip) reads powerbi-data/*.csv through the DataFolder parameter. Exporting from the
-same cells validate_portfolio.py checks keeps the report, the workbook and the README on one set of figures.
-
-Run: python export_powerbi_data.py   (after saving the workbook in Excel, so its cached values are current)
+Save the workbook in Excel first. Run: python export_powerbi_data.py
 """
 import csv
 import sys

@@ -1,46 +1,22 @@
-# ============================================================
-# Working backups of the workbook
-# ============================================================
-# The editing workflow snapshots "Stock Portfolio.xlsx" before each risky
-# change, which leaves a pile of half-megabyte .bak files next to it. They are
-# local safety nets, not history: git already holds the versions worth keeping.
-*.bak
-*.bak[0-9]
-*.bak[0-9]-*
+# Local copies of the workbook
+*.bak*
 *.xlsx.bak*
 ~$*.xlsx
-
-# ============================================================
-# Power BI
-# ============================================================
-# The .pbip project is published (2026-10-18). It reads powerbi-data/, which
-# export_powerbi_data.py writes from the workbook. Power BI Desktop's local
-# cache and user settings stay out.
-.pbi/
-**/.pbi/localSettings.json
-**/.pbi/cache.abf
-
-# ============================================================
-# Local data pulls
-# ============================================================
+_archive/
 data/
 
-# ============================================================
-# OS / editor
-# ============================================================
-.DS_Store
-Thumbs.db
-desktop.ini
-.vscode/
-.idea/
+# Power BI cache and personal settings
+.pbi/
 
-# ============================================================
-# Python
-# ============================================================
-# Added with validate_portfolio.py and its tests. Without this, running pytest
-# leaves bytecode in tests/__pycache__ that a plain 'git add' will happily stage.
+# Python and editors
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.ipynb_checkpoints/
 .venv/
 venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

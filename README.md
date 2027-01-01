@@ -1,75 +1,82 @@
-# Stock Portfolio Tracker
+# Good stock picking, or one lucky bet?
 
-An Excel workbook that follows a practice portfolio of 16 stocks and shows how well it is doing, how risky it is, and what it would cost to make it safer.
+I built an Excel workbook that follows a practice portfolio of 16 stocks. It shows a return of **32.2% a year**, which looks like great stock picking.
+
+Most of it came from two stocks. NVIDIA and AMD, both chip companies, made 70% of the profit. Without them, the other 14 stocks returned **17.1% a year**. The same money in SPY, a fund that follows the US market, returned **16.7%**.
+
+So the big gain over the market rests on two stocks. That can be skill or luck, and one portfolio can't tell which.
 
 [![workbook validated](https://github.com/alvenyuka/Stock-Portfolio-Tracker-Analytics-Engine/actions/workflows/ci.yml/badge.svg)](https://github.com/alvenyuka/Stock-Portfolio-Tracker-Analytics-Engine/actions/workflows/ci.yml)
 
-![The Excel dashboard: total value, return, holdings, sectors and rebalancing](figures/main_dashboard.png)
+![Bar chart of yearly returns. Whole portfolio 32.2%, without NVIDIA 22.4%, without NVIDIA and AMD 17.1%, same money in SPY 16.7%](figures/return_with_and_without_chips.png)
 
-*Totals in this picture are about $1 below those in the final workbook.*
+The portfolio is not real money. It is 112 practice trades from 2019 to 2025, valued at the closing prices of 28 September 2026.
 
-## The problem
+## Where the profit came from
 
-You bought some shares years ago and a few did very well. Now most of your money sits in one or two companies. Sell some and you pay tax. Keep them and one bad year could hurt a lot.
+![Bar chart of profit by stock. NVIDIA made $93,426 and AMD $34,748. No other stock made more than $10,000, and Boeing lost $1,641](figures/profit_by_stock.png)
 
-A broker statement shows your gain, but not how exposed you are. This tracker puts both sides in dollars.
+The portfolio is worth $211,335 and has made $183,363. The winners also grew until they took over: NVIDIA is now 45.1% of the money, and the two chip companies together are 62.3%.
 
-The portfolio is not real money. It is 112 practice trades from 2019 to 2025, valued at market prices on 29 September 2026.
+## What it would cost to be safer
 
-## What I found
+If chip companies fell 30%, the portfolio would lose $39,480. Selling some would lower that, but it costs tax and fees.
 
-**1. How is it doing?** It is worth $211,335. Taking into account when each trade happened, it has returned 32.2% a year.
+| Option | Largest stock | Money in chip companies | Loss if chips fall 30% | Cost of switching |
+|---|---:|---:|---:|---:|
+| Do nothing | 45.1% | 62.3% | $39,480 | 0 |
+| Limit NVIDIA to 25% | 25.0% | 48.5% | $30,730 | $6,131 |
+| Limit every stock to 20% | 20.0% | 40.0% | $25,360 | $7,657 |
+| Limit chip companies to 40% | 29.0% | 40.0% | $25,360 | $6,724 |
 
-**2. Is it well spread?** No. NVIDIA alone is 45.1% of the money, and computer-chip companies together are 62.3%.
+The last two options lose the same amount because both leave 40% in chip companies.
 
-**3. What could go wrong?** If chip companies fell 30%, the portfolio would lose $39,480.
+**What I would do:** limit every stock to 20%. It costs $933 more than the last option, but no single company can then hurt as much. The limits are my judgement. Doing nothing is also fair for someone who can live with the $39,480 loss.
 
-**4. What would it cost to be safer?** Holding chip companies to 40% would cost $6,723 in tax and fees, and would cut that possible loss to $25,360.
+## I checked the records first
 
-| Option | Money in chip companies | Loss if chips fall 30% | Cost of switching |
-|---|---:|---:|---:|
-| Do nothing | 62.3% | $39,480 | 0 |
-| Limit NVIDIA to 25% | 48.5% | $30,730 | $6,131 |
-| Limit every stock to 20% | 40.0% | $25,360 | $7,657 |
-| Limit chip companies to 40% | 40.0% | $25,360 | $6,723 |
+- **22 of the 112 trade prices are more than 1% outside the market's range.** For example, AMD is recorded at $30.98 for January 2020, when it closed at $49.10. With the same dollars at market prices, the return is 31.7% a year instead of 32.2%, so the main finding stands.
+- **An early version added sales when it should have subtracted them.** It showed $302,909 when the right answer that day was $158,654. There is now a test for that mistake.
+- **Python works out 55 of the workbook's figures again.** All 55 match Excel.
 
-![Bar chart of portfolio value by sector, with semiconductors far ahead of the rest](figures/sector_exposure.png)
+## From 112 trades to one answer
 
-## How I built it
+1. **Inspected the trades.** Nothing was missing or repeated, and no stock was sold more than it was bought. But every trade is dated 1 January, when markets are closed, so I had to ask where the prices came from. That is how I found the 22 above.
+2. **Worked out the profit.** For each stock: what it is worth today, plus money from sales, minus money spent.
+3. **Worked out the yearly return** with Excel's `XIRR` function.
+4. **Took out the biggest winner, then the next.** The return fell from 32.2% to 22.4%, then to 17.1%.
+5. **Gave the market the same chance.** I replaced every trade with the same dollars, on the same date, in SPY.
+6. **Tested the risk.** I worked out what a fall in chip companies would cost under each option, along with the tax and fees to get there.
 
-1. I listed every buy and sell in one Excel sheet and worked out what is still held and what it cost.
-2. I checked the list for mistakes: every amount equals price times units, no holding goes below zero, and every share held has a price.
-3. I measured the yearly return, taking the date of each trade into account.
-4. I used a year of daily prices to see how much the value moves up and down.
-5. I wrote a Python script that recalculates 55 figures and compares them with Excel. All 55 match.
-6. I built a Power BI report from the same numbers.
+The [notebook](https://nbviewer.org/github/alvenyuka/Stock-Portfolio-Tracker-Analytics-Engine/blob/main/Portfolio_Check.ipynb) shows the price check, the returns and the comparison with SPY.
 
 ## Choices I made
 
-- **The return counts the date of every purchase instead of growing one total from start to end.** Money added in 2025 has not been growing since 2019.
-- **I show risk in dollars, not only in percentages.** "You could lose $39,480" is easier to act on.
-- **Python rechecks the numbers rather than trusting the spreadsheet.** An early version added sales when it should have subtracted them, and showed $302,909 where the answer is $211,335. There is now a test for that mistake.
+- **I compare with a market fund, not only with zero.** A profit means little until you know what doing nothing clever would have made.
+- **The return follows each trade's date instead of growing one total from start to end.** Money added in 2024 has not been growing since 2019.
+- **I left the 22 wrong prices in the workbook rather than quietly changing them.** The corrected result is shown beside the original.
 
 ## Limits
 
-- The trades are made up and all dated 1 January, and past fees and taxes are not included.
-- The 30% fall is a "what if", not a prediction.
-- The switching cost assumes 15% tax on gains and a 0.10% trading fee. Yours may differ.
+- The trades are made up, so this is a lesson in reading returns, not a track record.
+- I removed the two winners after seeing the results, and SPY still holds both of them.
+- Dividends are left out. With them, the other 14 stocks return 19.2% a year and SPY 18.2%.
+- I compare each 1 January trade with the first trading day of that year.
+- The 30% fall is a "what if". The switching cost assumes 15% tax on gains and a 0.10% fee.
 
 ## How to run it
 
-Open `Stock Portfolio.xlsx` in Excel 365. To recheck the numbers in Python:
+Open `Stock Portfolio.xlsx` in Excel 365. It refreshes prices, so the totals will move away from the ones above. The Python scripts read the saved values:
 
 ```bash
 pip install -r requirements.txt
-python validate_portfolio.py   # recalculates the 55 figures
-python scenarios.py            # works out the options in the table above
+python validate_portfolio.py   # works out the 55 figures again
+python market_check.py         # compares prices and returns with the market
+python scenarios.py            # the options in the table above
 python -m pytest               # runs the tests
 ```
 
-## Where things are
-
-Start with `Stock Portfolio.xlsx`. The Python check is `validate_portfolio.py`, and the Power BI report is `StockPortfolio.pbip`. For the risk measures, setup and errors I fixed, see the [technical notes](docs/TECHNICAL_NOTES.md).
+There is also a Power BI report, `StockPortfolio.pbip`. The [technical notes](docs/TECHNICAL_NOTES.md) cover the risk measures and its setup.
 
 ## License
 
